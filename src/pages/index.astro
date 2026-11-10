@@ -1,0 +1,42 @@
+---
+import EssayList from '../components/EssayList.astro';
+import LibraryList from '../components/LibraryList.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../site';
+import { getEssays, getLibrary } from '../utils';
+
+const essays = (await getEssays()).slice(0, 8);
+const library = (await getLibrary()).slice(0, 8);
+---
+
+<Base>
+	<section class="intro">
+		<p>
+			This is the website of <strong>{site.name}</strong>. {site.tagline}
+		</p>
+		<p>
+			<span class="lead-in">Navigation:</span> longer writing is under <a href="/essays/">Essays</a>; books, movies
+			and articles I liked, with my thoughts on them, are in the <a href="/library/">Library</a>; things I have
+			built are on <a href="/projects/">Projects</a>; what I am doing at the moment is on the <a href="/now/">Now</a> page;
+			and more about me, with contact details, is on <a href="/about/">About</a>.
+		</p>
+		<p>
+			<span class="lead-in">Subscribe:</span> new essays are published to the <a href="/rss.xml">RSS feed</a>.
+		</p>
+	</section>
+
+	<div class="columns">
+		<section>
+			<h2>Newest essays</h2>
+			<EssayList essays={essays} compact />
+			<p class="more"><a href="/essays/">All essays</a></p>
+		</section>
+		<section>
+			<h2>Recently read</h2>
+			<LibraryList items={library} compact />
+			<p class="more"><a href="/library/">The full library</a></p>
+		</section>
+	</div>
+
+	<div class="ornament" aria-hidden="true"></div>
+</Base>

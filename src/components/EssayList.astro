@@ -1,0 +1,30 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../utils';
+
+interface Props {
+	essays: CollectionEntry<'essays'>[];
+	// Compact lists (home page) show titles only.
+	compact?: boolean;
+}
+
+const { essays, compact = false } = Astro.props;
+---
+
+<ul class="list">
+	{
+		essays.map((essay) => (
+			<li>
+				<div class="row">
+					<a href={`/essays/${essay.id}/`}>{essay.data.title}</a>
+					{!compact && (
+						<time class="date" datetime={essay.data.date.toISOString()}>
+							{formatDate(essay.data.date)}
+						</time>
+					)}
+				</div>
+				{!compact && <p class="desc">{essay.data.description}</p>}
+			</li>
+		))
+	}
+</ul>

@@ -1,0 +1,57 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, hasNotes, typeLabel } from '../utils';
+
+interface Props {
+	items: CollectionEntry<'library'>[];
+	// Compact lists (home page) show title and creator only.
+	compact?: boolean;
+}
+
+const { items, compact = false } = Astro.props;
+---
+
+<ul class="list">
+	{
+		items.map((item) => {
+			const { data } = item;
+			const notes = hasNotes(item);
+			// Items with longer notes link to their page; articles otherwise link to the original.
+			const href = notes ? `/library/${item.id}/` : data.url;
+			const title = <cite>{data.title}</cite>;
+			return (
+				<li data-type={data.type} class={data.favourite ? 'fav' : undefined}>
+					<div class="row">
+						<span>
+							{href ? <a href={href}>{title}</a> : title}
+							{compact && <span class="byline"> · {data.creator}</span>}
+						</span>
+						{!compact && (
+							<time class="date" datetime={data.finished.toISOString()}>
+								{formatDate(data.finished)}
+							</time>
+						)}
+					</div>
+					{!compact && (
+						<>
+							<p class="byline">
+								<span class="kind">{typeLabel[data.type]}</span> · {data.creator}
+								{data.year && `, ${data.year}`}
+							</p>
+							{data.take && <p class="take">{data.take}</p>}
+							{(notes || data.essay) && (
+								<p class="links">
+									{notes && <a href={`/library/${item.id}/`}>my notes</a>}
+									{notes && data.url && ' · '}
+									{notes && data.url && <a href={data.url}>original</a>}
+									{notes && data.essay && ' · '}
+									{data.essay && <a href={`/essays/${data.essay}/`}>related essay</a>}
+								</p>
+							)}
+						</>
+					)}
+				</li>
+			);
+		})
+	}
+</ul>

@@ -1,0 +1,77 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { formatDate, getEssays, readingTime } from '../../utils';
+
+export async function getStaticPaths() {
+	const essays = await getEssays();
+	return essays.map((essay, index) => ({
+		params: { id: essay.id },
+		// The list is newest first, so the next index is the older essay.
+		props: { essay, newer: essays[index - 1], older: essays[index + 1] },
+	}));
+}
+
+const { essay, newer, older } = Astro.props;
+const { data } = essay;
+const { Content } = await render(essay);
+---
+
+<Base title={data.title} description={data.description}>
+	<div class="progress" aria-hidden="true"></div>
+	<article>
+		<header class="page-head">
+			<h1>{data.title}</h1>
+			{
+				data.tags.length > 0 && (
+					<p class="tags">
+						{data.tags.map((tag) => (
+							<a href={`/essays/tags/${tag}/`}>{tag}</a>
+						))}
+					</p>
+				)
+			}
+			<p class="lede">{data.description}</p>
+			<p class="page-meta">
+				<time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
+				{
+					data.updated && (
+						<>
+							<span class="sep">·</span>updated {formatDate(data.updated)}
+						</>
+					)
+				}
+				<span class="sep">·</span>{readingTime(essay.body)} min read
+				{
+					data.draft && (
+						<>
+							<span class="sep">·</span>
+							<em>draft</em>
+						</>
+					)
+				}
+			</p>
+		</header>
+		<div class="prose dropcap">
+			<Content />
+		</div>
+	</article>
+	<nav class="post-nav" aria-label="More essays">
+		{
+			older && (
+				<a href={`/essays/${older.id}/`}>
+					<small>← Older</small>
+					{older.data.title}
+				</a>
+			)
+		}
+		{
+			newer && (
+				<a class="next" href={`/essays/${newer.id}/`}>
+					<small>Newer →</small>
+					{newer.data.title}
+				</a>
+			)
+		}
+	</nav>
+</Base>

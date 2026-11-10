@@ -1,0 +1,55 @@
+---
+import '../styles/global.css';
+import Effects from '../components/Effects.astro';
+import { nav, site } from '../site';
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const { title, description = site.description } = Astro.props;
+const pageTitle = title ? `${title} · ${site.name}` : site.name;
+const path = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<link rel="alternate" type="application/rss+xml" title={`${site.name}: essays`} href="/rss.xml" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content={description} />
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={description} />
+		<title>{pageTitle}</title>
+	</head>
+	<body>
+		<Effects />
+		<header class="site-header wrap">
+			<a class="logo" href="/" aria-label={`${site.name}: home`}>{site.name.charAt(0)}</a>
+			<nav class="nav" aria-label="Main">
+				{
+					nav.map((item) => (
+						<a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>
+							{item.label}
+						</a>
+					))
+				}
+			</nav>
+		</header>
+		<main class="wrap">
+			<div class="content">
+				<slot />
+			</div>
+		</main>
+		<footer class="site-footer">
+			<span>© {new Date().getFullYear()} {site.name}</span>
+			<a href="/rss.xml">RSS</a>
+			{site.links.map((link) => <a href={link.href}>{link.label}</a>)}
+		</footer>
+	</body>
+</html>

@@ -1,0 +1,27 @@
+---
+import EssayList from '../../components/EssayList.astro';
+import Base from '../../layouts/Base.astro';
+import { getEssays } from '../../utils';
+
+const essays = await getEssays();
+const years = [...new Set(essays.map((essay) => essay.data.date.getUTCFullYear()))];
+const tags = [...new Set(essays.flatMap((essay) => essay.data.tags))].sort();
+---
+
+<Base title="Essays" description="Essays on what I am learning, and thoughts in general.">
+	<header class="page-head">
+		<h1>Essays</h1>
+		<p class="lede">Essays on what I am learning, and thoughts in general.</p>
+		<p class="tags">
+			{tags.map((tag) => <a href={`/essays/tags/${tag}/`}>{tag}</a>)}
+		</p>
+	</header>
+	{
+		years.map((year) => (
+			<section>
+				<h2>{year}</h2>
+				<EssayList essays={essays.filter((essay) => essay.data.date.getUTCFullYear() === year)} />
+			</section>
+		))
+	}
+</Base>

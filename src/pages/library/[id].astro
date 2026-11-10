@@ -1,0 +1,51 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { formatDate, getLibrary, hasNotes, typeLabel } from '../../utils';
+
+// Only items with text below the frontmatter get a page of their own.
+export async function getStaticPaths() {
+	const items = await getLibrary();
+	return items.filter(hasNotes).map((item) => ({ params: { id: item.id }, props: { item } }));
+}
+
+const { item } = Astro.props;
+const { data } = item;
+const { Content } = await render(item);
+---
+
+<Base title={data.title} description={data.take}>
+	<article>
+		<header class="page-head">
+			<h1>{data.title}{data.favourite && ' ★'}</h1>
+			{data.take && <p class="lede">{data.take}</p>}
+			<p class="page-meta">
+				{typeLabel[data.type]} by {data.creator}
+				{data.year && `, ${data.year}`}
+				<span class="sep">·</span>finished {formatDate(data.finished)}
+				{
+					data.url && (
+						<>
+							<span class="sep">·</span>
+							<a href={data.url}>original</a>
+						</>
+					)
+				}
+			</p>
+		</header>
+		<div class="prose">
+			<Content />
+		</div>
+	</article>
+	<nav class="post-nav" aria-label="More">
+		<a href="/library/"><small>← Back to</small>Library</a>
+		{
+			data.essay && (
+				<a class="next" href={`/essays/${data.essay}/`}>
+					<small>Related essay →</small>
+					Read it
+				</a>
+			)
+		}
+	</nav>
+</Base>

@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => b.data.year - a.data.year);
+---
+
+<Base title="Projects" description="Things I have built or am building.">
+	<header class="page-head">
+		<h1>Projects</h1>
+		<p class="lede">Things I have built or am building.</p>
+	</header>
+	<ul class="list">
+		{
+			projects.map(({ data }) => (
+				<li>
+					<div class="row">
+						{data.url ? <a href={data.url}>{data.title}</a> : <span>{data.title}</span>}
+						<span class="date">
+							{data.year} · <span class="status">{data.status}</span>
+						</span>
+					</div>
+					<p class="take">{data.description}</p>
+					{data.repo && (
+						<p class="links">
+							<a href={data.repo}>source code</a>
+						</p>
+					)}
+				</li>
+			))
+		}
+	</ul>
+</Base>

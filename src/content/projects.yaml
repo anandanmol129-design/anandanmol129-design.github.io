@@ -1,0 +1,15 @@
+# One entry per project. `status` is active, finished or paused.
+# `url` and `repo` are optional.
+- id: personal-website
+  title: Personal website
+  description: This site. Built with Astro and plain Markdown files.
+  status: active
+  year: 2026
+
+- id: sample-project
+  title: Sample project
+  description: Replace this with something you built, and link to it.
+  status: finished
+  year: 2025
+  url: https://example.com
+  repo: https://github.com/your-username/sample-project
